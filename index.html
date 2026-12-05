@@ -225,10 +225,11 @@ body:has(.modal:not([hidden])) .bar,body:has(.modal:not([hidden])) .hint{opacity
     if(spriteCache[themeKey])return spriteCache[themeKey];
     const th=THEMES[themeKey],mk=(col,soft)=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
       const gr=g.createRadialGradient(32,32,0,32,32,32);
-      if(soft){gr.addColorStop(0,col+'aa');gr.addColorStop(.5,col+'33');gr.addColorStop(1,col+'00');}
+      if(soft===1){gr.addColorStop(0,col+'aa');gr.addColorStop(.5,col+'33');gr.addColorStop(1,col+'00');}
+      else if(soft===2){gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.16,'rgba(255,255,255,.95)');gr.addColorStop(.3,col);gr.addColorStop(.5,col+'55');gr.addColorStop(.75,col+'00');}  // hạt sắc nét cho ảnh hình nền
       else{gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.18,col);gr.addColorStop(.45,col+'55');gr.addColorStop(1,col+'00');}
       g.fillStyle=gr;g.fillRect(0,0,64,64);return c;};
-    return spriteCache[themeKey]={heart:th.heart.map(c=>mk(c)),soft:th.heart.map(c=>mk(c,1)),disk:th.disk.map(c=>mk(c)),star:mk('#ffffff')};
+    return spriteCache[themeKey]={heart:th.heart.map(c=>mk(c)),soft:th.heart.map(c=>mk(c,1)),disk:th.disk.map(c=>mk(c)),star:mk('#ffffff'),heartC:th.heart.map(c=>mk(c,2)),diskC:th.disk.map(c=>mk(c,2))};
   }
 
   /* nhịp tim: "thình – thịch" rồi nghỉ */
@@ -261,8 +262,8 @@ body:has(.modal:not([hidden])) .bar,body:has(.modal:not([hidden])) .hint{opacity
     // đĩa ngân hà: nửa sau vẽ trước tim, nửa trước vẽ sau tim
     const front=[];
     const cap=Math.min(W,H)*.011,dim=o.diskDim??1;
-    const drawDisk=(d,p)=>{const [x,y,f]=p;const a=(.58+.38*Math.sin(t*1.3+d.ph))*Math.min(1,f)*dim;const z=Math.min(cap,d.s*S*.5*f)*(o.ps||1);
-      ctx.globalAlpha=a;ctx.drawImage(sp.disk[d.c],x-z,y-z,z*2,z*2);};
+    const drawDisk=(d,p)=>{const [x,y,f]=p;const a=(.58+.38*Math.sin(t*1.3+d.ph))*Math.min(1,f)*dim*(o.crisp?.62:1);const z=Math.min(cap,d.s*S*.5*f)*(o.ps||1);
+      ctx.globalAlpha=a;ctx.drawImage((o.crisp?sp.diskC:sp.disk)[d.c],x-z,y-z,z*2,z*2);};
     o.P.disk.forEach(d=>{const an=d.a+t*d.sp,px=d.r*Math.cos(an),pz0=d.r*Math.sin(an),py=d.y;
       const y2=py*ct+pz0*st,z2=-py*st+pz0*ct,p=proj(px,y2+3,z2);
       if(z2>0)drawDisk(d,p);else front.push(p&&[d,p]);});
@@ -283,9 +284,9 @@ body:has(.modal:not([hidden])) .bar,body:has(.modal:not([hidden])) .hint{opacity
       else{x=(h.x*cr+h.z*sr)*bt;y=h.y*bt;z=(-h.x*sr+h.z*cr)*bt;}
       const [sx,sy,f]=proj(x,y,z);
       if(h.w){const a=(.07+.05*Math.sin(t*.9+h.ph))*(o.wisp??1);if(a<=0)return;const r=h.s*S*f;ctx.globalAlpha=a;ctx.drawImage(sp.soft[h.c],sx-r,sy-r,r*2,r*2);return;}
-      let a=(.68+.32*Math.sin(t*2.2+h.ph))*(.62+.38*Math.min(1,f)),r=Math.min(cap*1.3,h.s*S*.62*f)*(o.ps||1);if(o.ps)a*=.9;
+      let a=(.68+.32*Math.sin(t*2.2+h.ph))*(.62+.38*Math.min(1,f)),r=Math.min(cap*1.3,h.s*S*.62*f)*(o.ps||1);if(o.crisp)a*=.5;
       if(o.tx){if(i<o.tx){a*=.62;r*=.62;}else{a*=.16;r*=.7;}}
-      ctx.globalAlpha=a;ctx.drawImage(sp.heart[h.c],sx-r,sy-r,r*2,r*2);});
+      ctx.globalAlpha=a;ctx.drawImage((o.crisp?sp.heartC:sp.heart)[h.c],sx-r,sy-r,r*2,r*2);});
     front.forEach(([d,p])=>drawDisk(d,p));
     // sao băng
     if(o.meteor){const mt=o.meteor,q=(t-mt.t0)/1.1;if(q>=0&&q<=1){const x=mt.x+mt.dx*q*W,y=mt.y+mt.dy*q*H;
@@ -539,11 +540,11 @@ body:has(.modal:not([hidden])) .bar,body:has(.modal:not([hidden])) .hint{opacity
     const cy=portrait?h*.56:h*.45;
     return {size:sz,cx:w/2,cy};
   }
-  function wpOpts(w,h,P,px){return Object.assign({theme,P,rot:.32,still:true,showText:false,px,ps:.55},layout(w,h));}
+  function wpOpts(w,h,P,px){return Object.assign({theme,P,rot:.32,still:true,showText:false,px,ps:.42,crisp:true},layout(w,h));}
   let pvP=null;
   // vẽ cả 2 khung xem trước (độ phân giải gấp đôi khung hiển thị cho nét)
   function previews(){
-    if(!pvP)pvP=buildSet(8600,380,5000,420);   // ảnh hình nền: hạt dày, mỗi hạt nhỏ → nét và lấp lánh
+    if(!pvP)pvP=buildSet(24000,380,14000,520);   // ảnh hình nền: hạt dày, mỗi hạt nhỏ → nét và lấp lánh
     SIZES.forEach(s=>{const c=PVC[s.k],r=c.getBoundingClientRect(),w=Math.max(120,Math.round(r.width*2)),h=Math.round(w*s.h/s.w);
       c.width=w;c.height=h;render(c.getContext('2d'),w,h,2.2,wpOpts(w,h,pvP,1));});
   }
