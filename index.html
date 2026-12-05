@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#05010e">
+<meta name="theme-color" content="#1a0838">
 <title>Galaxy Heart</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +18,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#07010d;color:var(--ink);font:15px/1.5 var(--f-body)}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a0838;color:var(--ink);font:15px/1.5 var(--f-body)}
 [hidden]{display:none!important}
 button,input{font:inherit;color:inherit}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
@@ -176,7 +176,7 @@ body:has(.modal:not([hidden])) .bar,body:has(.modal:not([hidden])) .hint{opacity
   };
   const THEMES={
     rose:  {name:'Hồng',  sw:'#ff4d8d',bg:['#07010d','#1c0622'],neb:['255,60,140','150,60,255','255,150,200'],heart:['#ff3d7f','#ff7aa8','#ffc2d8','#ff1f63','#ffe3ee'],disk:['#c9a6ff','#ff9ccf','#ffffff','#8fb3ff'],text:'#ffe0ec',glow:'255,77,141'},
-    violet:{name:'Tím',   sw:'#a66bff',bg:['#05010e','#140826'],neb:['150,80,255','70,90,255','230,110,255'],heart:['#b57bff','#d9a8ff','#8f5bff','#f0d9ff','#ff7ad1'],disk:['#7fb2ff','#d6b3ff','#ffffff','#ff9ad8'],text:'#efe2ff',glow:'166,107,255'},
+    violet:{name:'Tím',   sw:'#a66bff',bg:['#1d0a40','#3f1878'],neb:['176,96,255','90,140,255','255,120,215'],heart:['#c98bff','#ebc4ff','#a970ff','#ffffff','#ff8fdc'],disk:['#8fd0ff','#e4c6ff','#ffffff','#ffa8e4'],text:'#f3e8ff',glow:'186,124,255'},
     ocean: {name:'Xanh',  sw:'#3fc8ff',bg:['#010612','#04142a'],neb:['40,140,255','60,220,255','140,90,255'],heart:['#3fc8ff','#8ee3ff','#2b8cff','#d8f6ff','#7d8bff'],disk:['#9ad7ff','#ffffff','#7ab0ff','#c3a6ff'],text:'#dff6ff',glow:'63,200,255'},
     gold:  {name:'Vàng',  sw:'#ffbf47',bg:['#0a0500','#1f0c04'],neb:['255,150,40','255,80,90','255,210,120'],heart:['#ffbf47','#ffd98a','#ff8f3f','#fff1cc','#ff6f61'],disk:['#ffe2a8','#ffffff','#ff9f6b','#ffc7d6'],text:'#fff1d6',glow:'255,191,71'}
   };
@@ -242,10 +242,10 @@ body:has(.modal:not([hidden])) .bar,body:has(.modal:not([hidden])) .hint{opacity
     const m=Math.max(W,H);
     [[.25,.3,.55],[.78,.62,.5],[.5,.85,.45]].forEach(([nx,ny,rr],i)=>{
       const x=W*(nx+.04*Math.sin(t*.05+i*2)),y=H*(ny+.04*Math.cos(t*.04+i)),R=m*rr;
-      const g=ctx.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,`rgba(${th.neb[i]},.20)`);g.addColorStop(.5,`rgba(${th.neb[i]},.07)`);g.addColorStop(1,`rgba(${th.neb[i]},0)`);
+      const g=ctx.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,`rgba(${th.neb[i]},.34)`);g.addColorStop(.5,`rgba(${th.neb[i]},.13)`);g.addColorStop(1,`rgba(${th.neb[i]},0)`);
       ctx.fillStyle=g;ctx.fillRect(0,0,W,H);});
     const hg=ctx.createRadialGradient(o.cx,o.cy,0,o.cx,o.cy,o.size*.95);
-    hg.addColorStop(0,`rgba(${th.glow},${.38*(o.glow??1)})`);hg.addColorStop(.45,`rgba(${th.glow},${.12*(o.glow??1)})`);hg.addColorStop(1,`rgba(${th.glow},0)`);
+    hg.addColorStop(0,`rgba(${th.glow},${.55*(o.glow??1)})`);hg.addColorStop(.45,`rgba(${th.glow},${.2*(o.glow??1)})`);hg.addColorStop(1,`rgba(${th.glow},0)`);
     ctx.fillStyle=hg;ctx.fillRect(0,0,W,H);
   }
 
@@ -261,7 +261,7 @@ body:has(.modal:not([hidden])) .bar,body:has(.modal:not([hidden])) .hint{opacity
     // đĩa ngân hà: nửa sau vẽ trước tim, nửa trước vẽ sau tim
     const front=[];
     const cap=Math.min(W,H)*.011,dim=o.diskDim??1;
-    const drawDisk=(d,p)=>{const [x,y,f]=p;const a=(.45+.4*Math.sin(t*1.3+d.ph))*Math.min(1,f)*dim;const z=Math.min(cap,d.s*S*.5*f)*(o.ps||1);
+    const drawDisk=(d,p)=>{const [x,y,f]=p;const a=(.58+.38*Math.sin(t*1.3+d.ph))*Math.min(1,f)*dim;const z=Math.min(cap,d.s*S*.5*f)*(o.ps||1);
       ctx.globalAlpha=a;ctx.drawImage(sp.disk[d.c],x-z,y-z,z*2,z*2);};
     o.P.disk.forEach(d=>{const an=d.a+t*d.sp,px=d.r*Math.cos(an),pz0=d.r*Math.sin(an),py=d.y;
       const y2=py*ct+pz0*st,z2=-py*st+pz0*ct,p=proj(px,y2+3,z2);
@@ -283,7 +283,7 @@ body:has(.modal:not([hidden])) .bar,body:has(.modal:not([hidden])) .hint{opacity
       else{x=(h.x*cr+h.z*sr)*bt;y=h.y*bt;z=(-h.x*sr+h.z*cr)*bt;}
       const [sx,sy,f]=proj(x,y,z);
       if(h.w){const a=(.07+.05*Math.sin(t*.9+h.ph))*(o.wisp??1);if(a<=0)return;const r=h.s*S*f;ctx.globalAlpha=a;ctx.drawImage(sp.soft[h.c],sx-r,sy-r,r*2,r*2);return;}
-      let a=(.55+.45*Math.sin(t*2.2+h.ph))*(.55+.45*Math.min(1,f)),r=Math.min(cap*1.3,h.s*S*.62*f)*(o.ps||1);if(o.ps)a*=.82;
+      let a=(.68+.32*Math.sin(t*2.2+h.ph))*(.62+.38*Math.min(1,f)),r=Math.min(cap*1.3,h.s*S*.62*f)*(o.ps||1);if(o.ps)a*=.9;
       if(o.tx){if(i<o.tx){a*=.62;r*=.62;}else{a*=.16;r*=.7;}}
       ctx.globalAlpha=a;ctx.drawImage(sp.heart[h.c],sx-r,sy-r,r*2,r*2);});
     front.forEach(([d,p])=>drawDisk(d,p));
@@ -305,7 +305,7 @@ body:has(.modal:not([hidden])) .bar,body:has(.modal:not([hidden])) .hint{opacity
     }
     // tối viền ảnh cho cảm giác điện ảnh
     const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.hypot(W,H)*.6);
-    vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+    vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.28)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
   }
   // ảnh tĩnh (dùng cho hình nền)
   function render(ctx,W,H,t,o){renderBg(ctx,W,H,t,o);renderFg(ctx,W,H,t,o);}
